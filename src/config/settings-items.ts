@@ -136,11 +136,6 @@ export const SETTINGS_CATEGORIES: SettingsCategory[] = [
         label: 'checkCoreUpgrade',
         section: 'settingsSectionCoreUpdates',
       },
-      {
-        key: `${SETTINGS_MENU_KEY.backend}.autoUpgradeCore`,
-        label: 'autoUpgradeCore',
-        section: 'settingsSectionCoreUpdates',
-      },
     ],
   },
   {
@@ -200,11 +195,6 @@ export const SETTINGS_CATEGORIES: SettingsCategory[] = [
         section: 'appearance',
       },
       {
-        key: `${SETTINGS_MENU_KEY.general}.zashboardSettings.emoji`,
-        label: 'emoji',
-        section: 'appearance',
-      },
-      {
         key: `${SETTINGS_MENU_KEY.general}.zashboardSettings.customCSS`,
         label: 'customCSS',
         section: 'appearance',
@@ -213,11 +203,6 @@ export const SETTINGS_CATEGORIES: SettingsCategory[] = [
       {
         key: `${SETTINGS_MENU_KEY.general}.zashboardSettings.language`,
         label: 'language',
-        section: 'settingsSectionApplication',
-      },
-      {
-        key: `${SETTINGS_MENU_KEY.general}.zashboardSettings.autoUpgradeDashboard`,
-        label: 'autoUpgradeDashboard',
         section: 'settingsSectionApplication',
       },
       {

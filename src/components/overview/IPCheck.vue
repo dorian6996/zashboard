@@ -28,6 +28,7 @@
       </div>
     </div>
 
+    <p class="text-base-content/60 mt-1 text-xs">{{ $t('networkInfoHint') }}</p>
     <div class="mt-3 flex flex-col gap-3">
       <div>
         <SelectInput
@@ -130,7 +131,7 @@ const displayLabel = (info: IPInfo, api: IP_INFO_API) => {
     return distinct([info.country, info.region, info.city, info.organization]).join(' ')
   }
 
-  return distinct([info.country, info.organization]).join(' ') || info.ip
+  return distinct([info.country, info.organization]).join(' ') || api
 }
 
 const successResult = (info: IPInfo, api: IP_INFO_API): IPCheckResult => {

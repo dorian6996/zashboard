@@ -128,18 +128,32 @@
             @change="handlerCheckUpgradeCoreChange"
           />
         </SettingItem>
-        <SettingItem
-          :setting-key="k.autoUpgradeCore"
-          :when="checkUpgradeCore"
-          class="settings-dependent-item"
+        <div
+          v-if="checkUpgradeCore"
+          class="flex flex-col gap-2 px-2 py-3"
         >
-          <div class="setting-item-label">{{ $t('autoUpgradeCore') }}</div>
-          <input
-            v-model="autoUpgradeCore"
-            class="toggle"
-            type="checkbox"
-          />
-        </SettingItem>
+          <a
+            class="link link-primary"
+            :href="coreRepo + '/releases/latest'"
+            target="_blank"
+            rel="noopener"
+          >
+            {{ isCoreUpdateAvailable ? $t('routerUpdate') : $t('routerRelease') }} {{ latestCore }}
+          </a>
+          <div
+            v-if="isCoreUpdateAvailable"
+            class="flex flex-wrap gap-2"
+          >
+            <a
+              v-for="arch in ['aarch64', 'mips', 'mipsel']"
+              :key="arch"
+              class="btn btn-sm"
+              :href="coreRepo + '/releases/download/' + latestCore + '/hetz-linux-' + arch"
+              >{{ arch === 'aarch64' ? 'ARM64' : arch.toUpperCase() }}</a
+            >
+          </div>
+          <span class="text-xs opacity-70">{{ $t('routerManual') }}</span>
+        </div>
       </div>
     </template>
 
@@ -185,7 +199,13 @@
 import { can } from '@/assembly/backend'
 import { daeCapabilities } from '@/assembly/capabilities'
 import { configs, updateConfigs } from '@/assembly/config'
-import { coreBrand, isCoreUpdateAvailable } from '@/assembly/version'
+import {
+  checkCoreRelease,
+  coreBrand,
+  isCoreUpdateAvailable,
+  version,
+  latestCore,
+} from '@/assembly/version'
 import BackendVersion from '@/components/common/BackendVersion.vue'
 import SelectInput, { type SelectOption } from '@/components/common/SelectInput.vue'
 import BackendPortsGrid from '@/components/settings/backend/BackendPortsGrid.vue'
@@ -200,7 +220,8 @@ import { isSettingVisible } from '@/helper/settings'
 import { BACKEND_ITEM_KEYS } from '@/config/settings-items'
 import { TUN_STACK } from '@/constant'
 import { notifyRequestError } from '@/helper/request-error'
-import { autoUpgradeCore, checkUpgradeCore } from '@/store/settings'
+import { coreRepo, isHetz } from '@/helper/releases'
+import { checkUpgradeCore } from '@/store/settings'
 import { activeBackend } from '@/store/setup'
 import { computed } from 'vue'
 
@@ -212,7 +233,7 @@ const isVisibleTunMode = useIsSettingVisible(k.tunMode)
 const isVisibleTunStack = useIsSettingVisible(k.tunStack)
 const isVisibleAllowLan = useIsSettingVisible(k.allowLan)
 const isVisibleCheckUpgrade = useIsSettingVisible(k.checkCoreUpgrade)
-const isVisibleAutoUpgrade = useIsSettingVisible(k.autoUpgradeCore)
+
 const isVisibleDnsQuery = useIsSettingVisible(k.DNSQuery)
 const isVisibleDaeRuntime = useIsSettingVisible(k.daeRuntime)
 const isVisibleDaeGeoData = useIsSettingVisible(k.daeGeoData)
@@ -255,10 +276,11 @@ const hasVisibleNetworkSettings = computed(
 )
 const hasVisibleUpgradeSettings = computed(
   () =>
-    can('configPatch') &&
+    can('coreUpdateCheck') &&
+    isHetz(version.value) &&
     !!configs.value &&
     !activeBackend.value?.disableUpgradeCore &&
-    (isVisibleCheckUpgrade.value || (checkUpgradeCore.value && isVisibleAutoUpgrade.value)),
+    isVisibleCheckUpgrade.value,
 )
 const hasVisibleItems = computed(
   () =>
@@ -273,9 +295,8 @@ const hasVisibleItems = computed(
 
 const handlerCheckUpgradeCoreChange = () => {
   if (!checkUpgradeCore.value) {
-    autoUpgradeCore.value = false
-    isCoreUpdateAvailable.value = false
-  }
+    latestCore.value = ''
+  } else void checkCoreRelease()
 }
 const hanlderTunModeChange = async () => {
   try {

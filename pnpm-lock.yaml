@@ -10,9 +10,6 @@ importers:
       '@eslint/plugin-kit':
         specifier: ^0.7.2
         version: 0.7.2
-      '@fontsource/fira-sans':
-        specifier: ^5.3.0
-        version: 5.3.0
       '@heroicons/vue':
         specifier: ^2.2.0
         version: 2.2.0(vue@3.5.43(typescript@6.0.3))
@@ -109,6 +106,9 @@ importers:
       vuedraggable:
         specifier: ^4.1.0
         version: 4.1.0(vue@3.5.43(typescript@6.0.3))
+      yaml:
+        specifier: 2.9.0
+        version: 2.9.0
     devDependencies:
       '@tailwindcss/postcss':
         specifier: ^4.3.3
@@ -1357,12 +1357,6 @@ packages:
         integrity: sha512-+CNAzxglkrpNf/kKywqQfk74QjtceuOE7Qm+AF8miRvPF/wmmK5+OJOgVh3AVTT3RP2mH3+FOaxlE5v72owk0A==,
       }
     engines: { node: ^20.19.0 || ^22.13.0 || >=24 }
-
-  '@fontsource/fira-sans@5.3.0':
-    resolution:
-      {
-        integrity: sha512-z1SKSG7eRhm3srlb7rQ3j77QP4TP7OFxCZ4wUWhCdt+3hOF9K0AyvybpAsz6+JWNcCVV7AqC7dbOT3e67P2r5A==,
-      }
 
   '@heroicons/vue@2.2.0':
     resolution:
@@ -6519,8 +6513,6 @@ snapshots:
     dependencies:
       '@eslint/core': 1.2.1
       levn: 0.4.1
-
-  '@fontsource/fira-sans@5.3.0': {}
 
   '@heroicons/vue@2.2.0(vue@3.5.43(typescript@6.0.3))':
     dependencies:

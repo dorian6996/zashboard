@@ -90,6 +90,16 @@ const getIPFromIPapiisAPI = async (ip = '') => {
   return (await response.json()) as
     | {
         ip: string
+        location?: {
+          country?: string
+          country_code?: string
+          state?: string
+          city?: string
+          latitude?: number
+          longitude?: number
+        }
+        asn?: { asn?: number; org?: string }
+        company?: { name?: string }
         company_name: string | null
         asn_num: number | null
         asn_org: string | null
@@ -136,13 +146,14 @@ export const getIPInfo = async (ip = '', api: IP_INFO_API = IPInfoAPI.value): Pr
 
       return {
         ip: ipapi.ip,
-        country: ipapi.cc ?? '',
-        region: '',
-        city: '',
-        asn: ipapi.asn_num?.toString() ?? '',
-        organization: ipapi.asn_org ?? ipapi.company_name ?? '',
-        latitude: coordinate(ipapi.lat),
-        longitude: coordinate(ipapi.lon),
+        country: ipapi.location?.country ?? ipapi.location?.country_code ?? ipapi.cc ?? '',
+        region: ipapi.location?.state ?? '',
+        city: ipapi.location?.city ?? '',
+        asn: (ipapi.asn?.asn ?? ipapi.asn_num)?.toString() ?? '',
+        organization:
+          ipapi.asn?.org ?? ipapi.company?.name ?? ipapi.asn_org ?? ipapi.company_name ?? '',
+        latitude: coordinate(ipapi.location?.latitude ?? ipapi.lat),
+        longitude: coordinate(ipapi.location?.longitude ?? ipapi.lon),
       }
     case IP_INFO_API.IPWHOIS:
       const ipwhois = await getIPFromIPWhoisAPI(ip)

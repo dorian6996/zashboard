@@ -21,20 +21,27 @@ const getGitCommitId = (): string => {
   }
 }
 
-// Selects which fonts get bundled. One of:
-//   all (default) | cdn | firasans | misans | pingfang | sarasa | none
-// See src/assets/load-fonts.ts for what each value loads.
-const font = process.env.FONT || 'all'
-
 // https://vite.dev/config/
 export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(version),
     __COMMIT_ID__: JSON.stringify(getGitCommitId()),
-    __FONT__: JSON.stringify(font),
   },
   base: './',
   plugins: [
+    {
+      name: 'router-misans',
+      enforce: 'pre',
+      transform(css, id) {
+        if (!id.endsWith('/MiSans-VF/MiSans-VF.css')) return
+        // Keep only chunks covering Latin or Cyrillic, using the package's unicode ranges.
+        const faces = css
+          .split('}')
+          .filter((face) => /U\+(?:[0-9a-f]{1,2}|4[0-9a-f]{2})\b/i.test(face))
+        if (!faces.length) throw new Error('Missing MiSans font ranges')
+        return faces.join('}') + '}'
+      },
+    },
     vue(),
     vueJsx(),
     VitePWA({

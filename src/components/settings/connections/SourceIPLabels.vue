@@ -54,6 +54,28 @@
           </template>
         </SourceIPInput>
       </div>
+      <label class="flex flex-col gap-1">
+        {{ $t('clientSnapshot') }}
+        <input
+          class="file-input file-input-sm w-full"
+          type="file"
+          accept=".json"
+          @change="importClients"
+        />
+      </label>
+      <p
+        v-if="importError"
+        class="text-error"
+        role="alert"
+      >
+        {{ $t('clientSnapshotError') }}
+      </p>
+      <p
+        v-else-if="routerClients.size"
+        role="status"
+      >
+        {{ $t('sourceIPLabels') }} · {{ routerClients.size }}
+      </p>
       <Draggable
         v-if="dialogVisible"
         class="flex flex-1 flex-col gap-2"
@@ -89,6 +111,8 @@
 </template>
 
 <script setup lang="ts">
+import { applyClients, routerClients } from '@/helper/router-clients'
+import { activeBackend } from '@/store/setup'
 import SettingItem from '@/components/settings/SettingItem.vue'
 import { sourceIPLabelList } from '@/store/settings'
 import type { SourceIPLabel } from '@/types'
@@ -124,6 +148,22 @@ const props = withDefaults(
 const emit = defineEmits<{
   (e: 'update:modelValue', value: boolean): void
 }>()
+
+const importError = ref(false)
+async function importClients(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+  input.value = ''
+  const backend = activeBackend.value
+  try {
+    if (!backend || file.size > 256 * 1024) throw new Error()
+    const data = JSON.parse(await file.text())
+    importError.value = backend !== activeBackend.value || !applyClients(data)
+  } catch {
+    importError.value = true
+  }
+}
 
 const cachedDialogVisible = useSessionStorage('cache/sourceip-label-dialog-visible', false)
 const dialogVisible = computed({

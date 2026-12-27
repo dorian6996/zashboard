@@ -1,6 +1,6 @@
 import { themeColorScheme, type ThemeColorScheme } from '@/helper/theme'
 import { isMiddleScreen } from '@/helper/utils'
-import { emoji, font } from '@/store/settings'
+import { font } from '@/store/settings'
 import { useElementSize } from '@vueuse/core'
 import { BarChart, LineChart, SankeyChart } from 'echarts/charts'
 import { GridComponent, TooltipComponent } from 'echarts/components'
@@ -67,7 +67,7 @@ export const useChartTheme = (chartRef: ChartElementRef) => {
   watch(themeColorScheme, (scheme) => Object.assign(colors, CHART_COLOR_SCHEMES[scheme]), {
     flush: 'post',
   })
-  watch([font, emoji], () => nextTick(updateFont))
+  watch(font, () => nextTick(updateFont))
 
   return { colors, fontFamily }
 }

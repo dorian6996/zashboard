@@ -7,7 +7,14 @@
         :setting-key="k.actions"
         :anchor-key="`${k.actions}.upgradeDashboard`"
       >
-        <div class="setting-item-label">{{ $t('upgradeDashboard') }}</div>
+        <div class="setting-item-label flex flex-col items-start gap-1">
+          {{ $t('upgradeDashboard') }}
+          <a
+            class="link link-primary text-xs"
+            :href="uiArchive"
+            >Zashboard {{ latestUI }} · dist.zip</a
+          >
+        </div>
         <button
           :class="twMerge('btn btn-sm', isUIUpgrading ? 'animate-pulse' : '')"
           @click="handlerClickUpgradeUI"
@@ -20,17 +27,6 @@
         <DashboardSettings icon-only />
       </SettingItem>
       <LanguageSelect />
-      <SettingItem
-        v-if="showDashboardUpgrade"
-        :setting-key="k.autoUpgradeDashboard"
-      >
-        <div class="setting-item-label">{{ $t('autoUpgradeDashboard') }}</div>
-        <input
-          v-model="autoUpgradeDashboard"
-          class="toggle"
-          type="checkbox"
-        />
-      </SettingItem>
     </div>
   </template>
 
@@ -197,7 +193,9 @@
 
 <script setup lang="ts">
 import { can, showDisplayAllFeatures } from '@/assembly/backend'
-import { upgradeUI } from '@/assembly/version'
+import { uiArchive } from '@/helper/releases'
+import { i18n } from '@/i18n'
+import { latestUI, upgradeUI } from '@/assembly/version'
 import DashboardSettings from '@/components/common/DashboardSettings.vue'
 import SelectInput from '@/components/common/SelectInput.vue'
 import TextInput from '@/components/common/TextInput.vue'
@@ -215,7 +213,6 @@ import { isMiddleScreen } from '@/helper/utils'
 import {
   autoDisconnectIdleUDP,
   autoDisconnectIdleUDPTime,
-  autoUpgradeDashboard,
   disablePullToRefresh,
   displayAllFeatures,
   geoipASNDatabaseURL,
@@ -234,7 +231,7 @@ const k = GENERAL_ITEM_KEYS
 
 const isVisibleActions = useIsSettingVisible(k.actions)
 const isVisibleLanguage = useIsSettingVisible(k.language)
-const isVisibleAutoUpgrade = useIsSettingVisible(k.autoUpgradeDashboard)
+
 const isVisibleAutoDisconnectIdleUDP = useIsSettingVisible(k.autoDisconnectIdleUDP)
 const isVisibleAutoDisconnectIdleUDPTime = useIsSettingVisible(k.autoDisconnectIdleUDPTime)
 const isVisibleIPInfoAPI = useIsSettingVisible(k.IPInfoAPI)
@@ -248,10 +245,7 @@ const isVisibleShortcuts = useIsSettingVisible(k.keyboardShortcuts)
 const isVisibleDisplayAllFeatures = useIsSettingVisible(k.displayAllFeatures)
 
 const hasVisibleApplicationItems = computed(
-  () =>
-    isVisibleActions.value ||
-    isVisibleLanguage.value ||
-    (showDashboardUpgrade.value && isVisibleAutoUpgrade.value),
+  () => isVisibleActions.value || isVisibleLanguage.value || showDashboardUpgrade.value,
 )
 const hasVisibleNetworkItems = computed(
   () =>
@@ -276,7 +270,8 @@ const showDashboardUpgrade = computed(() => can('dashboardUpgrade'))
 
 const isUIUpgrading = ref(false)
 const handlerClickUpgradeUI = async () => {
-  if (isUIUpgrading.value) return
+  if (isUIUpgrading.value || !window.confirm(i18n.global.t('routerUIConfirm') + '\n\n' + uiArchive))
+    return
   isUIUpgrading.value = true
   const notifyKey = notifyActionPending('upgradeDashboard')
   try {

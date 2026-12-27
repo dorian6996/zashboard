@@ -5,13 +5,11 @@ import {
   CONNECTION_DISPLAY_STYLE,
   CONNECTIONS_TABLE_ACCESSOR_KEY,
   DETAILED_CARD_STYLE,
-  EMOJIS,
   FOLDER_MODE,
   FONTS,
   GEOIP_ASN_DATABASE_URL,
   GEOIP_COUNTRY_DATABASE_URL,
   IP_INFO_API,
-  IS_APPLE_DEVICE,
   LANG,
   LIST_DISPLAY_STYLE,
   OVERVIEW_CARD,
@@ -152,10 +150,9 @@ if (migratedDarkTheme !== darkTheme.value) {
 
 export const language = useStorage<LANG>(
   'config/language',
-  Object.values(LANG).includes(navigator.language as LANG)
-    ? (navigator.language as LANG)
-    : LANG.EN_US,
+  navigator.language.startsWith('ru') ? LANG.RU_RU : LANG.EN_US,
 )
+if (!Object.values(LANG).includes(language.value)) language.value = LANG.EN_US
 export const isSidebarCollapsedConfig = useStorage('config/is-sidebar-collapsed', true)
 export const isSidebarCollapsed = computed({
   get: () => {
@@ -170,6 +167,7 @@ export const isSidebarCollapsed = computed({
   },
 })
 const fontConfig = useStorage<FONTS>('config/font', FONTS.MI_SANS)
+if (!Object.values(FONTS).includes(fontConfig.value)) fontConfig.value = FONTS.SYSTEM_UI
 export const font = computed({
   get: () => {
     const mode = import.meta.env.MODE
@@ -182,16 +180,10 @@ export const font = computed({
     fontConfig.value = val
   },
 })
-export const emoji = useStorage<EMOJIS>(
-  'config/emoji',
-  IS_APPLE_DEVICE ? EMOJIS.TWEMOJI : EMOJIS.NOTO_COLOR_EMOJI,
-)
 export const customBackgroundURL = useStorage('config/custom-background-image', '')
 export const customCSS = useStorage('config/custom-css', '')
 export const dashboardTransparent = useStorage('config/dashboard-transparent', 90)
-export const autoUpgradeDashboard = useStorage('config/auto-upgrade', false)
 export const checkUpgradeCore = useStorage('config/check-upgrade-core', true)
-export const autoUpgradeCore = useStorage('config/auto-upgrade-core', false)
 export const swipeInPages = useStorage('config/swipe-in-pages', true)
 export const swipeInTabs = useStorage('config/swipe-in-tabs', false)
 export const disablePullToRefresh = useStorage('config/disable-pull-to-refresh', true)
@@ -218,7 +210,7 @@ export const splitOverviewPage = useStorage('config/split-overview-page', false)
 export const autoIPCheck = useStorage('config/auto-ip-check', true)
 export const ipCheckPrimaryAPI = useStorage<IP_INFO_API>(
   'config/ip-check-primary-api',
-  IP_INFO_API.IPIP,
+  IP_INFO_API.IPWHOIS,
 )
 export const ipCheckSecondaryAPI = useStorage<IP_INFO_API>(
   'config/ip-check-secondary-api',
@@ -294,7 +286,7 @@ if (missingCards.length > 0) {
   overviewCardOrder.value = nextOrder
 }
 
-export const earthIPInfoAPI = useStorage<IP_INFO_API>('config/earth-ip-info-api', IP_INFO_API.IPIP)
+export const earthIPInfoAPI = useStorage<IP_INFO_API>('config/earth-ip-info-api', IP_INFO_API.IPSB)
 export const earthVisualMode = useStorage<'flat' | 'space'>('config/earth-visual-mode', 'flat')
 export const earthProjection = useStorage<'3d' | '2d'>('config/earth-projection', '3d')
 export const topologyApplyConnectionFilter = useStorage(
@@ -400,6 +392,7 @@ export const connectionTableColumns = useStorage<CONNECTIONS_TABLE_ACCESSOR_KEY[
   [
     CONNECTIONS_TABLE_ACCESSOR_KEY.Close,
     CONNECTIONS_TABLE_ACCESSOR_KEY.Host,
+    CONNECTIONS_TABLE_ACCESSOR_KEY.SourceIP,
     CONNECTIONS_TABLE_ACCESSOR_KEY.Type,
     CONNECTIONS_TABLE_ACCESSOR_KEY.Rule,
     CONNECTIONS_TABLE_ACCESSOR_KEY.Chains,

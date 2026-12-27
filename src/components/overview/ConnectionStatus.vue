@@ -23,9 +23,14 @@
         class="flex flex-col gap-0.5"
       >
         <div class="flex items-center gap-1.5">
-          <span class="text-base-content/70 inline-block w-14 shrink-0 text-xs">{{
-            item.name
-          }}</span>
+          <span class="text-base-content/70 inline-block w-14 shrink-0 text-xs">
+            {{ item.name === 'Yandex' ? $t('yandex') : item.name }}
+            <small
+              v-if="item.name === 'Yandex'"
+              class="block"
+              >DIRECT</small
+            >
+          </span>
           <LatencyChart
             :data="item.values"
             :rounds="ROUNDS"
@@ -55,13 +60,14 @@
 
 <script setup lang="ts">
 import {
-  getBaiduLatencyAPI,
+  getYandexLatencyAPI,
   getCloudflareLatencyAPI,
   getGithubLatencyAPI,
   getYouTubeLatencyAPI,
 } from '@/api/latency'
-import { baiduLatency, cloudflareLatency, githubLatency, youtubeLatency } from '@/helper/overview'
+import { yandexLatency, cloudflareLatency, githubLatency, youtubeLatency } from '@/helper/overview'
 import { getColorForLatency } from '@/helper'
+import { activeBackend } from '@/store/setup'
 import { autoConnectionCheck } from '@/store/settings'
 import { BoltIcon } from '@heroicons/vue/24/outline'
 import { computed, onMounted, ref } from 'vue'
@@ -70,7 +76,7 @@ import LatencyChart from './LatencyChart.vue'
 const ROUNDS = 10
 
 const targets = [
-  { name: 'Baidu', ref: baiduLatency, api: getBaiduLatencyAPI },
+  { name: 'Yandex', ref: yandexLatency, api: getYandexLatencyAPI },
   { name: 'Cloudflare', ref: cloudflareLatency, api: getCloudflareLatencyAPI },
   { name: 'GitHub', ref: githubLatency, api: getGithubLatencyAPI },
   { name: 'YouTube', ref: youtubeLatency, api: getYouTubeLatencyAPI },
@@ -95,6 +101,7 @@ const latencyItems = computed(() =>
 
 const getLatency = async () => {
   if (isTesting.value) return
+  const backend = activeBackend.value
   isTesting.value = true
   targets.forEach((t) => (t.ref.value = []))
 
@@ -103,6 +110,7 @@ const getLatency = async () => {
       targets.map(async (t) => {
         for (let i = 0; i < ROUNDS; i++) {
           const res = await t.api()
+          if (backend !== activeBackend.value) return
           t.ref.value = [...t.ref.value, Math.round(res)]
         }
       }),

@@ -45,7 +45,6 @@ onScopeDispose(() => setConnectionGeoIPEnabled(false))
 <style>
 .vjs-tree {
   font-family:
-    NotoEmoji,
     Monaco,
     Menlo,
     Consolas,

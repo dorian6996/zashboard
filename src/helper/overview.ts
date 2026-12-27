@@ -27,7 +27,7 @@ export const getCachedPublicIPInfo = (api: IP_INFO_API) =>
     (result) => result.api === api && result.info,
   )?.info ?? null
 
-export const baiduLatency = ref<number[]>([])
+export const yandexLatency = ref<number[]>([])
 export const githubLatency = ref<number[]>([])
 export const youtubeLatency = ref<number[]>([])
 export const cloudflareLatency = ref<number[]>([])

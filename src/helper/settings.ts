@@ -49,7 +49,7 @@ export function applyMinimalPreset(): void {
   const minimalHiddenKeys: string[] = [SETTINGS_MENU_KEY.proxies, SETTINGS_MENU_KEY.connections]
 
   for (const key of allKeys) {
-    if (key.includes('emoji') || key.includes('language')) {
+    if (key.includes('language')) {
       minimalHiddenKeys.push(key)
     } else if (key.includes('autoDisconnectIdleUDP') || key.includes('autoDisconnectIdleUDPTime')) {
       minimalHiddenKeys.push(key)

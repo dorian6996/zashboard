@@ -1,8 +1,7 @@
 import type { IPInfo } from '@/api/geoip'
-import { LANG } from '@/constant'
 import { geoIPChunkStore, type GeoIPFileManifest } from '@/helper/geoip-chunk-store'
 import { AsyncMMDBReader } from '@/helper/mmdb'
-import { geoipASNDatabaseURL, geoipCountryDatabaseURL, language } from '@/store/settings'
+import { geoipASNDatabaseURL, geoipCountryDatabaseURL } from '@/store/settings'
 import { watchDebounced } from '@vueuse/core'
 import * as ipaddr from 'ipaddr.js'
 import type { AsnResponse, CountryResponse } from 'mmdb-lib'
@@ -88,14 +87,12 @@ const getReader = <T extends GeoIPResponse>(url: string): Promise<AsyncMMDBReade
   return reader as Promise<AsyncMMDBReader<T>>
 }
 
-const localizedName = (names?: { en: string; 'zh-CN'?: string }): string => {
+const localizedName = (names?: { en: string }): string => {
   if (!names) {
     return ''
   }
 
-  const preferChinese = language.value === LANG.ZH_CN || language.value === LANG.ZH_TW
-
-  return preferChinese ? (names['zh-CN'] ?? names.en) : names.en
+  return names.en
 }
 
 const lookup = async <T extends GeoIPResponse>(url: string, ip: string): Promise<T | null> => {

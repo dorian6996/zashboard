@@ -74,9 +74,10 @@ const clashCaps = computed<Caps>(() => {
   const mihomoOrForkCore = mihomo || isForkCoreOverride.value
 
   return {
-    coreUpgrade: mihomoOrForkCore,
+    // Hetz exposes UI upgrades but returns Not Support for POST /upgrade.
+    coreUpgrade: false,
     coreRestart: mihomoOrForkCore,
-    dashboardUpgrade: mihomoOrForkCore,
+    dashboardUpgrade: mihomo,
     reloadConfigs: mihomoOrForkCore,
     updateConfigs: mihomoOrForkCore,
     updateGeoDatabase: mihomoOrForkCore,

@@ -1,9 +1,61 @@
-# zashboard
+# Zashboard для роутеров
 
-<p align="center">
-  <img src="./readme/pc.png" height="300">
-  <img src="./readme/mobile.png" height="300">
-</p>
+Одна статическая сборка подходит для разных архитектур. Для ARM, MIPS и MIPSel отдельные бинарники нужны ядру. Интерфейс работает в браузере. На OpenWrt и RouterOS отдельно проверяйте доступ к API, размещение файлов и источник имён устройств. Скрипт ниже предназначен для Keenetic с Entware.
+
+## Сборка
+
+Выполните `pnpm install --frozen-lockfile` и `pnpm build`. Внутри `dist` находятся файлы панели. При установке копируют содержимое в каталог `external-ui`, чтобы `index.html` лежал в его корне. Не размещайте там конфиг, сертификаты или список клиентов. Перед заменой сохраните предыдущую панель.
+
+Оставлены RU и EN, локальный MiSans и системный шрифт. Если глифа нет в MiSans, браузер берёт его из системы. Это относится и к кириллице в текущем пакете. Флаги зависят от поддержки эмодзи на клиенте. Обычные настройки сохраняются. Для ранее настроенных таблиц добавьте столбец «Устройство» вручную, если он скрыт.
+
+## Обновления
+
+- [Панель](https://github.com/dorian6996/zashboard/releases/latest/download/dist.zip) использует тег вида `v3.31.0`. Контроллер для команды обновления берёт URL из своей конфигурации. Перед нажатием проверьте строку ниже. При старом адресе установится чужая сборка.
+- [Hetz](https://github.com/dorian6996/LindenVale/releases/latest) использует тег `Hetz-ГГММДД`. При более свежем релизе открываются ссылки ARM64, MIPS и MIPSel. Для проверки релиза необходимы все три файла. Сверяйте SHA256SUMS. Для MIPS32r2 важен порядок байтов. Автоматическая замена исполняемого файла недоступна в Hetz-261226.
+- Результаты проверки GitHub кэшируются на час. Релизы публикуют вручную. Для панели соберите версию из package.json и упакуйте один каталог dist в dist.zip.
+
+```yaml
+external-ui-url: https://github.com/dorian6996/zashboard/releases/latest/download/dist.zip
+```
+
+## Конфигурация и подписки
+
+В разделе «Настройки → Бэкенд → Конфигурация и подписки» выберите исходный YAML или вставьте текст. Список HTTP-подписок позволяет добавить HTTPS-адрес, выбрать группы и убрать провайдера вместе с его ссылками use. Новая подписка обновляется каждый час. Заголовки HWID автоматически не копируются. Параметры провайдера можно изменить в самом YAML. Поиск охватывает правила и встроенные наборы. Внешние файлы не скачиваются.
+
+Сохраните резервную копию до правки. В поддерживаемом браузере на HTTPS можно записать изменения в выбранный файл, в том числе на подключённом диске. Safari позволяет скачать новый YAML. Не публикуйте его, он может содержать пароли и адреса подписок. Черновик не записывается в настройки браузера. Закрытие диалога сбрасывает его.
+
+«Применить в ядре» отправляет текст активному контроллеру. Проверяйте адрес, права доступа и HTTPS. Эта команда не записывает файл на роутере. Обновите исходный файл отдельно, иначе перезапуск вернёт старый конфиг. Проверка YAML не заменяет проверку конфигурации ядром.
+
+## Диагностика
+
+Яндекс проверяется ядром через `/proxies/DIRECT/delay` с URL `https://ya.ru/favicon.ico`. При ошибке панель не повторяет запрос через браузер. Cloudflare, GitHub и YouTube пока измеряются загрузкой иконок в браузере. Значения нельзя сравнивать как четыре одинаковых теста.
+
+Карточка внешнего IP запрашивает два выбранных сервиса из браузера. Каждый видит выход для своего домена. Разные адреса возможны при разных правилах маршрутизации, IPv4 и IPv6. Страна из базы GeoIP сама по себе не доказывает маршрут. Для новых настроек выбраны ipwho.is и ip.sb. Общий API ip.sb сохранён.
+
+## Имена устройств Keenetic
+
+В Entware нужны curl и jq. Скрипт читает локальный RCI, оставляет активные IPv4 и выбирает имя Keenetic, затем hostname. В браузере приоритет имеет ручная метка, затем имя роутера, PTR при включённой опции и IP. MAC и история активности в файл не попадают.
+
+Для разового импорта из каталога исходников на компьютере выполните команду ниже. Замените SSH-адрес своим. Файл содержит домашние адреса и имена, храните его локально.
+
+```sh
+umask 077
+ssh router 'sh -s' < scripts/keenetic-clients.sh > clients.json
+```
+
+В панели откройте «Настройки» → «Подключения» → «Метки исходного IP» и выберите JSON. Данные хранятся в памяти вкладки до 15 минут с момента выгрузки или до переключения контроллера. Часы устройств должны быть синхронизированы.
+
+Для автоматической синхронизации нужен защищённый HTTPS-контроллер с поддержкой GET и PUT для `/storage/zashboard-clients`. Он должен возвращать 401 без авторизации. Сертификат должен соответствовать адресу. Второй аргумент скрипта указывает на закрытый файл с одной строкой заголовка `Authorization: Bearer <token>`. Токен не передавайте в аргументах. Скрипт запускается в Entware, например раз в 5 минут.
+
+```sh
+sh /opt/bin/keenetic-clients.sh https://controller.example:9090 /opt/etc/controller.header
+```
+
+В панели укажите тот же контроллер с паролем и включите «Разрешать имена исходных IP». Панель читает снимок при подключении и каждые 5 минут. В хранилище ядра остаётся последний снимок и он доступен обладателям доступа к API. Срок 15 минут ограничивает отображение, а не хранение на диске. На роутерах с флеш-памятью предпочтительнее отдавать имена из памяти ядра по запросу.
+
+## Следующие шаги
+
+Для постоянного управления подписками нужен контроллер с проверкой версии исходного файла, валидацией кандидата и восстановлением резервной копии при сбое. Для поиска в MRS нужен запрос к загруженному набору в ядре. Сравнение панелей и приоритеты описаны [отдельно](docs/router-comparison.md).
 
 ## **Requirement**
 
@@ -14,63 +66,12 @@ Browser support
 - Safari 16.4 (released March 2023)
 - Not supported on iOS 16.4 jailbroken version.
 
-## **Online**
-
-即将下线
-Going offline soon
-
-## **Download**
-
-You can download the zashboard files here:
-
-> [!WARNING]
-> Support for sing-box has been removed. [Learn more about this
-> decision](./docs/sing-box-deprecation.md).
-
-release:
-
-- [dist.zip (7.81 MB)](https://github.com/Zephyruso/zashboard/releases/latest/download/dist.zip) – Includes better font-loading experience.
-- [dist-no-fonts.zip (1.44 MB)](https://github.com/Zephyruso/zashboard/releases/latest/download/dist-no-fonts.zip) – No fonts included, uses system fonts only.
-- [dist-cdn-fonts.zip (1.44 MB)](https://github.com/Zephyruso/zashboard/releases/latest/download/dist-cdn-fonts.zip) – Fonts loaded from unpkg.com, If you have trouble connecting to unpkg.com, **you may experience slow page loading**.
-- [dist-firasans-only.zip (1.67 MB)](https://github.com/Zephyruso/zashboard/releases/latest/download/dist-firasans-only.zip) – Only with FiraSans Font
-- [dist-misans-only.zip (3.54 MB)](https://github.com/Zephyruso/zashboard/releases/latest/download/dist-misans-only.zip) – Only with MiSans Font
-- [dist-pingfang-only.zip (3.25 MB)](https://github.com/Zephyruso/zashboard/releases/latest/download/dist-pingfang-only.zip) – Only with PingFang Font
-- [dist-sarasa-only.zip (3.67 MB)](https://github.com/Zephyruso/zashboard/releases/latest/download/dist-sarasa-only.zip) – Only with Sarasa Font
-
-dev:
-
-- [gh-pages.zip (7.81 MB)](https://github.com/Zephyruso/zashboard/archive/refs/heads/gh-pages.zip)
-- [gh-pages-no-fonts.zip (1.44 MB)](https://github.com/Zephyruso/zashboard/archive/refs/heads/gh-pages-no-fonts.zip)
-- [gh-pages-cdn-fonts.zip (1.44 MB)](https://github.com/Zephyruso/zashboard/archive/refs/heads/gh-pages-cdn-fonts.zip)
-- [gh-pages-firasans-only.zip (1.67 MB)](https://github.com/Zephyruso/zashboard/archive/refs/heads/gh-pages-firasans-only.zip)
-- [gh-pages-misans-only.zip (3.54 MB)](https://github.com/Zephyruso/zashboard/archive/refs/heads/gh-pages-misans-only.zip)
-- [gh-pages-pingfang-only.zip (3.25 MB)](https://github.com/Zephyruso/zashboard/archive/refs/heads/gh-pages-pingfang-only.zip)
-- [gh-pages-sarasa-only.zip (3.67 MB)](https://github.com/Zephyruso/zashboard/archive/refs/heads/gh-pages-sarasa-only.zip)
-
-## **Docker Setup**
-
-To run zashboard via Docker, use the following command:
-
-```
-docker run -d -p 80:80 ghcr.io/zephyruso/zashboard:latest
-```
-
 ## Tips
 
 1. The connection table can be dragged with the left mouse button, and right-clicking can copy cell content.
 2. Right-clicking on a node / node group card will perform a speedtest for the node / node group.
 3. The proxy group sorting is based on the node order in the GLOBAL group, which follows the configuration file order. If you need custom ordering, you can specify the order by overriding the GLOBAL group.
 4. The dashboard supports PWA (Progressive Web App), which can provide a native app-like experience on mobile devices through "Add to Home Screen".
-5. The dashboard's upgrade button and auto-upgrade functionality require proper configuration of the core's UI download path ([mihomo](https://wiki.metacubex.one/config/general/#_9)), otherwise clicking update may result in updating to the core's default panel.
-
-## 提示
-
-1. 连接表格可被鼠标左键拖动，右键可复制单元格内容。
-2. 右键点击节点/节点组卡片可对节点/节点组进行测速。
-3. 面板的节点组排序是根据GLOBAL组中的节点顺序排序的，即按配置文件的顺序，如果你需要自定义顺序，可通过覆盖GLOBAL组指定顺序
-4. 面板支持PWA（Progressive Web App），可以在移动设备上通过"添加到主屏幕"获得类原生app的体验
-5. 面板的更新按钮和自动更新功能需要正确的配置核心的ui下载路径 ([mihomo](https://wiki.metacubex.one/config/general/#_9)), 否则可能会在点击更新后更新为核心默认面板
-
 ## URL params format
 
 #### basic example
@@ -109,7 +110,6 @@ For example, with this mihomo configuration on remote server `192.168.1.1`:
 
 ```yaml
 external-ui: ui
-external-ui-url: https://github.com/Zephyruso/zashboard/archive/refs/heads/gh-pages.zip
 external-controller: 0.0.0.0:9090
 secret: ''
 ```

@@ -1,4 +1,5 @@
 import { getReverseDNSHostname } from '@/helper/reverse-dns'
+import { routerClients } from '@/helper/router-clients'
 import { sourceIPLabelList } from '@/store/settings'
 import { activeBackend } from '@/store/setup'
 import * as ipaddr from 'ipaddr.js'
@@ -103,5 +104,5 @@ export const getIPLabelFromMap = (ip: string) => {
   const manualLabel = getManualIPLabel(ip)
   if (manualLabel !== null) return manualLabel
 
-  return getReverseDNSHostname(ip) ?? ip
+  return routerClients.value.get(stripZone(ip)) ?? getReverseDNSHostname(ip) ?? ip
 }

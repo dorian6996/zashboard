@@ -3,8 +3,9 @@ import HonkLogo from '@/assets/images/honk.svg'
 import MetacubexLogo from '@/assets/images/metacubex.jpg'
 import { MIHOMO, MIHOMO_CHANNEL } from '@/constant'
 import { fetchWithLocalCache } from '@/helper/cache'
+import { coreRepo, isHetz, isNewerCore, isNewerUI, uiRepo } from '@/helper/releases'
 import { getRequestErrorMessage } from '@/helper/request-error'
-import { autoUpgradeCore, autoUpgradeDashboard, checkUpgradeCore } from '@/store/settings'
+import { checkUpgradeCore } from '@/store/settings'
 import { activeBackend } from '@/store/setup'
 import type { Backend } from '@/types'
 import { computed, nextTick, ref } from 'vue'
@@ -13,7 +14,9 @@ import { fetchCapabilities, resetCapabilities } from './capabilities'
 import { driver } from './driver'
 
 export const version = ref()
-export const isCoreUpdateAvailable = ref(false)
+export const latestCore = ref('')
+export const latestUI = ref('')
+export const isCoreUpdateAvailable = computed(() => isNewerCore(version.value, latestCore.value))
 export const isUIUpdateAvailable = ref(false)
 export const zashboardVersion = ref(__APP_VERSION__)
 
@@ -42,7 +45,9 @@ export const coreBrand = computed(() => {
     default:
       return {
         logo: MetacubexLogo,
-        url: MIHOMO_CHANNEL[mihomo.value?.[0] ?? MIHOMO.Meta].url,
+        url: isHetz(version.value)
+          ? coreRepo + '/releases/latest'
+          : MIHOMO_CHANNEL[mihomo.value?.[0] ?? MIHOMO.Meta].url,
       }
   }
 })
@@ -106,11 +111,7 @@ const probeBackendVersion = async (backend: Backend) => {
 
   if (!can('coreUpdateCheck') || !checkUpgradeCore.value || backend.disableUpgradeCore) return
 
-  isCoreUpdateAvailable.value = await fetchIsCoreUpdateAvailable()
-
-  if (isCoreUpdateAvailable.value && autoUpgradeCore.value) {
-    upgradeCore('auto').catch(() => {})
-  }
+  void checkCoreRelease()
 }
 
 let probe: Promise<void> = Promise.resolve()
@@ -126,7 +127,7 @@ export const probeActiveBackend = () => {
   resetCore()
   resetCapabilities()
   version.value = ''
-  isCoreUpdateAvailable.value = false
+  latestCore.value = ''
   backendProbe.value = backend
     ? { uuid: backend.uuid, status: 'probing', latency: 0, message: '' }
     : undefined
@@ -135,25 +136,48 @@ export const probeActiveBackend = () => {
   return probe
 }
 
-const fetchIsCoreUpdateAvailable = async () => {
-  const versionNumber = mihomo.value?.[1] ?? version.value
-  const { assets } = await fetchWithLocalCache<{ assets: { name: string }[] }>(
-    MIHOMO_CHANNEL[mihomo.value?.[0] ?? MIHOMO.Meta].check_update_url,
-    versionNumber,
+async function latest(repo: string, current: string, required: string[]) {
+  const url =
+    repo.replace('https://github.com/', 'https://api.github.com/repos/') + '/releases/latest'
+  const release = await fetchWithLocalCache<{ tag_name: string; assets: { name: string }[] }>(
+    url,
+    current,
   )
-
-  return !assets.some(({ name }) => name.includes(versionNumber))
+  if (!required.every((name) => release.assets.some((asset) => asset.name === name)))
+    throw new Error('Incomplete release')
+  return release.tag_name
 }
 
-export const checkUIUpdate = async () => {
-  const { tag_name } = await fetchWithLocalCache<{ tag_name: string }>(
-    'https://api.github.com/repos/Zephyruso/zashboard/releases/latest',
-    zashboardVersion.value,
-  )
+export async function checkCoreRelease() {
+  const backend = activeBackend.value
+  const current = version.value
+  if (!backend || !isHetz(current) || backend.disableUpgradeCore) return
+  try {
+    const tag = await latest(coreRepo, current, [
+      'hetz-linux-mips',
+      'hetz-linux-mipsel',
+      'hetz-linux-aarch64',
+    ])
+    if (
+      activeBackend.value === backend &&
+      version.value === current &&
+      checkUpgradeCore.value &&
+      isHetz(tag)
+    )
+      latestCore.value = tag
+  } catch {
+    // A failed release lookup must not disconnect the backend.
+  }
+}
 
-  isUIUpdateAvailable.value = Boolean(tag_name && tag_name !== `v${zashboardVersion.value}`)
-
-  if (isUIUpdateAvailable.value && autoUpgradeDashboard.value) {
-    upgradeUI().catch(() => {})
+export async function checkUIUpdate() {
+  try {
+    const tag = await latest(uiRepo, zashboardVersion.value, ['dist.zip'])
+    if (/^v\d+\.\d+\.\d+$/.test(tag)) {
+      latestUI.value = tag
+      isUIUpdateAvailable.value = isNewerUI(zashboardVersion.value, tag)
+    }
+  } catch {
+    // The locally installed UI remains usable offline.
   }
 }
