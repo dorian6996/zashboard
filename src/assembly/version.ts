@@ -1,3 +1,4 @@
+import { routerInfo } from '@/api/clash'
 import DaeLogo from '@/assets/images/dae.jpg'
 import HonkLogo from '@/assets/images/honk.svg'
 import MetacubexLogo from '@/assets/images/metacubex.jpg'
@@ -14,9 +15,12 @@ import { fetchCapabilities, resetCapabilities } from './capabilities'
 import { driver } from './driver'
 
 export const version = ref()
+export const latestRevision = ref(1)
 export const latestCore = ref('')
 export const latestUI = ref('')
-export const isCoreUpdateAvailable = computed(() => isNewerCore(version.value, latestCore.value))
+export const isCoreUpdateAvailable = computed(() =>
+  isNewerCore(version.value, latestCore.value, routerInfo.value?.revision, latestRevision.value),
+)
 export const isUIUpdateAvailable = ref(false)
 export const zashboardVersion = ref(__APP_VERSION__)
 
@@ -127,6 +131,7 @@ export const probeActiveBackend = () => {
   resetCore()
   resetCapabilities()
   version.value = ''
+  routerInfo.value = undefined
   latestCore.value = ''
   backendProbe.value = backend
     ? { uuid: backend.uuid, status: 'probing', latency: 0, message: '' }
@@ -145,7 +150,7 @@ async function latest(repo: string, current: string, required: string[]) {
   )
   if (!required.every((name) => release.assets.some((asset) => asset.name === name)))
     throw new Error('Incomplete release')
-  return release.tag_name
+  return release
 }
 
 export async function checkCoreRelease() {
@@ -153,7 +158,7 @@ export async function checkCoreRelease() {
   const current = version.value
   if (!backend || !isHetz(current) || backend.disableUpgradeCore) return
   try {
-    const tag = await latest(coreRepo, current, [
+    const { tag_name: tag, assets } = await latest(coreRepo, current + '-router', [
       'hetz-linux-mips',
       'hetz-linux-mipsel',
       'hetz-linux-aarch64',
@@ -163,8 +168,13 @@ export async function checkCoreRelease() {
       version.value === current &&
       checkUpgradeCore.value &&
       isHetz(tag)
-    )
+    ) {
+      latestRevision.value = Math.max(
+        1,
+        ...assets.map((a) => Number(/^router-r(\d+)\.json$/.exec(a.name)?.[1] || 1)),
+      )
       latestCore.value = tag
+    }
   } catch {
     // A failed release lookup must not disconnect the backend.
   }
@@ -172,7 +182,7 @@ export async function checkCoreRelease() {
 
 export async function checkUIUpdate() {
   try {
-    const tag = await latest(uiRepo, zashboardVersion.value, ['dist.zip'])
+    const { tag_name: tag } = await latest(uiRepo, zashboardVersion.value, ['dist.zip'])
     if (/^v\d+\.\d+\.\d+$/.test(tag)) {
       latestUI.value = tag
       isUIUpdateAvailable.value = isNewerUI(zashboardVersion.value, tag)
@@ -181,3 +191,4 @@ export async function checkUIUpdate() {
     // The locally installed UI remains usable offline.
   }
 }
+export { routerInfo }

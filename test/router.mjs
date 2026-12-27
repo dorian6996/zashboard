@@ -29,3 +29,24 @@ const removed = parseConfig(changeSubscription(added, 'Дом'))
 assert.equal(removed.doc.getIn(['proxy-groups', 0, 'use']), undefined)
 assert.equal(removed.subscriptions.length, 0)
 console.log('router checks passed')
+
+import { applyScene, quotaDate, recordSample, trafficByRule } from '../src/helper/router-stats.ts'
+assert.equal(isNewerCore('Hetz-261226', 'Hetz-261226', 1, 2), true)
+assert.equal(isNewerCore('Hetz-261226', 'Hetz-261226', 2, 2), false)
+const selector = { type: 'Selector', now: 'x', all: ['x', 'y'] }
+const picks = ['A', 'B'].map((group) => ({ group, node: 'y' }))
+const calls = []
+const select = async (group, node) => {
+  calls.push(group + node)
+  if (group === 'B') throw Error()
+}
+assert.equal(await applyScene(picks, { A: selector }, select), 'sceneInvalid')
+assert.equal(await applyScene(picks, { A: selector, B: selector }, select), 'sceneFailed')
+assert.deepEqual(calls, ['Ay', 'By', 'Ax'])
+const first = { time: 100, used: 10, total: 50, expire: 0 }
+const history = recordSample([first], { ...first, time: 3600100, used: 20 })
+assert.equal(quotaDate([first]), undefined)
+assert.equal(quotaDate(history), 14400100)
+assert.equal(recordSample(history, { ...first, time: 7200100 }).length, 1)
+const traffic = trafficByRule([4, 8], (bytes) => ({ rule: 'MATCH', host: 'test', bytes }))
+assert.equal(traffic[0].hosts.get('test'), 12)

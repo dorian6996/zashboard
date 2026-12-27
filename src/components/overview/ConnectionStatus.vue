@@ -7,6 +7,7 @@
       <button
         class="btn btn-ghost btn-xs btn-circle"
         :disabled="isTesting"
+        :aria-label="$t('latency')"
         @click="getLatency"
       >
         <BoltIcon
@@ -16,6 +17,27 @@
       </button>
     </div>
 
+    <label
+      v-if="activeBackend?.type !== 'dae'"
+      class="mt-2 flex flex-wrap items-center justify-between gap-1 text-xs"
+    >
+      <span>{{ $t('otherRoutes') }}</span>
+      <select
+        class="select select-xs max-w-40"
+        v-model="route"
+        :disabled="isTesting"
+        @change="runRoute"
+      >
+        <option value="">{{ $t('browserRoute') }}</option>
+        <option
+          v-for="g in routes"
+          :key="g"
+          :value="g"
+        >
+          {{ g }}
+        </option>
+      </select>
+    </label>
     <div class="mt-2 grid grid-cols-2 gap-4">
       <div
         v-for="item in latencyItems"
@@ -65,14 +87,25 @@ import {
   getGithubLatencyAPI,
   getYouTubeLatencyAPI,
 } from '@/api/latency'
-import { yandexLatency, cloudflareLatency, githubLatency, youtubeLatency } from '@/helper/overview'
+import {
+  latencyRoute as route,
+  latencyBusy as isTesting,
+  yandexLatency,
+  cloudflareLatency,
+  githubLatency,
+  youtubeLatency,
+} from '@/helper/overview'
 import { getColorForLatency } from '@/helper'
+import { proxyGroupList, proxyMap } from '@/assembly/proxies'
 import { activeBackend } from '@/store/setup'
 import { autoConnectionCheck } from '@/store/settings'
 import { BoltIcon } from '@heroicons/vue/24/outline'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted } from 'vue'
 import LatencyChart from './LatencyChart.vue'
 
+const routes = computed(() => [
+  ...new Set(['DIRECT', ...(proxyMap.value.GLOBAL ? ['GLOBAL'] : []), ...proxyGroupList.value]),
+])
 const ROUNDS = 10
 
 const targets = [
@@ -81,8 +114,6 @@ const targets = [
   { name: 'GitHub', ref: githubLatency, api: getGithubLatencyAPI },
   { name: 'YouTube', ref: youtubeLatency, api: getYouTubeLatencyAPI },
 ]
-
-const isTesting = ref(false)
 
 const computeStats = (values: number[]) => {
   const ok = values.filter((v) => v > 0).sort((a, b) => a - b)
@@ -99,6 +130,9 @@ const latencyItems = computed(() =>
   targets.map((t) => ({ name: t.name, values: t.ref.value, stats: computeStats(t.ref.value) })),
 )
 
+const runRoute = () => {
+  void getLatency()
+}
 const getLatency = async () => {
   if (isTesting.value) return
   const backend = activeBackend.value
@@ -109,7 +143,8 @@ const getLatency = async () => {
     await Promise.all(
       targets.map(async (t) => {
         for (let i = 0; i < ROUNDS; i++) {
-          const res = await t.api()
+          if (backend !== activeBackend.value) return
+          const res = await t.api(route.value)
           if (backend !== activeBackend.value) return
           t.ref.value = [...t.ref.value, Math.round(res)]
         }

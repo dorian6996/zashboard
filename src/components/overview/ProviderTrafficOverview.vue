@@ -64,12 +64,14 @@
         <div class="text-base-content/30 text-xs">
           {{ $t('remainingTraffic') }}: {{ provider.remainingStr }}
         </div>
+        <QuotaForecast :name="provider.name" />
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import QuotaForecast from '@/components/common/QuotaForecast.vue'
 import { prettyBytesHelper } from '@/helper/utils'
 import { proxyProviederList } from '@/assembly/proxies'
 import { toFinite } from 'lodash'

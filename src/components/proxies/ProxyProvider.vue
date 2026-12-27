@@ -52,6 +52,10 @@
             <span>{{ subscriptionInfo.usageStr }}</span>
             <span>{{ subscriptionInfo.expireStr }}</span>
           </div>
+          <QuotaForecast
+            v-if="proxyProvider.subscriptionInfo?.Total"
+            :name="proxyProvider.name"
+          />
         </div>
         <div class="text-base-content/60 text-xs">
           {{ $t('updated') }} {{ fromNow(proxyProvider.updatedAt) }}
@@ -68,6 +72,7 @@
 </template>
 
 <script setup lang="ts">
+import QuotaForecast from '@/components/common/QuotaForecast.vue'
 import { can } from '@/assembly/backend'
 import { proxyProviderHealthCheck, updateProxyProvider } from '@/assembly/proxies'
 import { useBounceOnVisible } from '@/composables/use-bounce-on-visible'

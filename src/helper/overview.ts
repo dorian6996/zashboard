@@ -31,3 +31,13 @@ export const yandexLatency = ref<number[]>([])
 export const githubLatency = ref<number[]>([])
 export const youtubeLatency = ref<number[]>([])
 export const cloudflareLatency = ref<number[]>([])
+
+import { activeBackend } from '@/store/setup'
+import { watch } from 'vue'
+export const latencyRoute = ref('')
+export const latencyBusy = ref(false)
+watch(activeBackend, () => {
+  latencyRoute.value = ''
+  for (const latency of [yandexLatency, githubLatency, youtubeLatency, cloudflareLatency])
+    latency.value = []
+})

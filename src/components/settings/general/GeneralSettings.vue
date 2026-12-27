@@ -17,6 +17,7 @@
         </div>
         <button
           :class="twMerge('btn btn-sm', isUIUpgrading ? 'animate-pulse' : '')"
+          :disabled="routerInfo?.forkUI === false"
           @click="handlerClickUpgradeUI"
         >
           <ArrowUpCircleIcon class="h-4 w-4" />
@@ -193,6 +194,7 @@
 
 <script setup lang="ts">
 import { can, showDisplayAllFeatures } from '@/assembly/backend'
+import { routerInfo } from '@/assembly/version'
 import { uiArchive } from '@/helper/releases'
 import { i18n } from '@/i18n'
 import { latestUI, upgradeUI } from '@/assembly/version'

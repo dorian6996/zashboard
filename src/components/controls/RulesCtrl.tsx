@@ -1,5 +1,6 @@
 import { can } from '@/assembly/backend'
 import { fetchRules, ruleProviderList, rules, updateRuleProvider } from '@/assembly/rules'
+import RuleTraffic from '@/components/rules/RuleTraffic.vue'
 import { useCtrlsBar } from '@/composables/use-ctrls-bar'
 import { LIST_DISPLAY_STYLE, RULE_TAB_TYPE } from '@/constant'
 import { showNotification } from '@/helper/notification'
@@ -174,6 +175,7 @@ export default defineComponent({
           )}
           <div class="flex w-full items-center gap-2">
             {searchInput}
+            <RuleTraffic />
             {settingsModal}
           </div>
         </div>
@@ -183,6 +185,7 @@ export default defineComponent({
           {searchInput}
           <div class="flex-1"></div>
           {upgradeAllIcon}
+          <RuleTraffic />
           {settingsModal}
         </div>
       )

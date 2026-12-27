@@ -138,10 +138,11 @@
             target="_blank"
             rel="noopener"
           >
-            {{ isCoreUpdateAvailable ? $t('routerUpdate') : $t('routerRelease') }} {{ latestCore }}
+            {{ isCoreUpdateAvailable ? $t('routerUpdate') : $t('routerRelease') }} {{ latestCore
+            }}<span v-if="latestRevision > 1"> r{{ latestRevision }}</span>
           </a>
           <div
-            v-if="isCoreUpdateAvailable"
+            v-if="isCoreUpdateAvailable && !routerInfo?.upgrade"
             class="flex flex-wrap gap-2"
           >
             <a
@@ -152,7 +153,24 @@
               >{{ arch === 'aarch64' ? 'ARM64' : arch.toUpperCase() }}</a
             >
           </div>
-          <span class="text-xs opacity-70">{{ $t('routerManual') }}</span>
+          <span
+            v-if="routerInfo"
+            class="text-xs opacity-70"
+            >{{ version }} r{{ routerInfo.revision }} · {{ routerInfo.arch }}</span
+          >
+          <button
+            v-if="isCoreUpdateAvailable && routerInfo?.upgrade"
+            class="btn btn-sm btn-primary"
+            :disabled="installing"
+            @click="install"
+          >
+            {{ installing ? $t('installingCore') : $t('upgradeCore') }}
+          </button>
+          <span
+            v-if="!routerInfo?.upgrade"
+            class="text-xs opacity-70"
+            >{{ $t('routerManual') }}</span
+          >
         </div>
       </div>
     </template>
@@ -205,6 +223,8 @@ import {
   isCoreUpdateAvailable,
   version,
   latestCore,
+  latestRevision,
+  upgradeCore,
 } from '@/assembly/version'
 import BackendVersion from '@/components/common/BackendVersion.vue'
 import SelectInput, { type SelectOption } from '@/components/common/SelectInput.vue'
@@ -223,8 +243,31 @@ import { notifyRequestError } from '@/helper/request-error'
 import { coreRepo, isHetz } from '@/helper/releases'
 import { checkUpgradeCore } from '@/store/settings'
 import { activeBackend } from '@/store/setup'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
+import { routerInfo } from '@/assembly/version'
+import { i18n } from '@/i18n'
 
+const installing = ref(false)
+async function install() {
+  const backend = activeBackend.value
+  if (
+    !backend ||
+    !routerInfo.value?.upgrade ||
+    installing.value ||
+    !window.confirm(i18n.global.t('installConfirm'))
+  )
+    return
+  installing.value = true
+  try {
+    await upgradeCore('release')
+    setTimeout(() => {
+      if (activeBackend.value === backend) window.location.reload()
+    }, 3000)
+  } catch (e) {
+    notifyRequestError(e)
+    installing.value = false
+  }
+}
 const k = BACKEND_ITEM_KEYS
 
 const isVisibleBackendSwitch = useIsSettingVisible(k.backend)

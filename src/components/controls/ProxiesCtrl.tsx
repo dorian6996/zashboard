@@ -8,6 +8,7 @@ import {
   proxyProviederList,
   updateProxyProvider,
 } from '@/assembly/proxies'
+import RouterScenes from '@/components/proxies/RouterScenes.vue'
 import { useCtrlsBar } from '@/composables/use-ctrls-bar'
 import { PROXY_SORT_TYPE, PROXY_TAB_TYPE, ROUTE_NAME, SETTINGS_MENU_KEY } from '@/constant'
 import { renderProxiesPageItems } from '@/helper/proxies'
@@ -367,6 +368,7 @@ export default defineComponent({
           <div class="flex w-full gap-2">
             {modeSelect}
             {searchInput}
+            <RouterScenes />
             {settingsModal}
             {manageEntriesIcon}
             {toggleCollapseAll}
@@ -379,6 +381,7 @@ export default defineComponent({
           {modeSelect}
           <div class="flex flex-1">{searchInput}</div>
           {upgradeAllIcon}
+          <RouterScenes />
           {settingsModal}
           {manageEntriesIcon}
           {toggleCollapseAll}

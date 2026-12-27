@@ -1,8 +1,10 @@
 import { activeConnections, connectionAccessor, disconnectById } from '@/assembly/connections'
 import { driver } from '@/assembly/driver'
 import { GLOBAL, IPV6_TEST_URL, NOT_CONNECTED, PROXY_TYPE } from '@/constant'
+import { recordQuotas } from '@/helper/quota'
 import { notifyRequestError } from '@/helper/request-error'
 import { automaticDisconnection, iconReflectList, IPv6test } from '@/store/settings'
+import { activeBackend } from '@/store/setup'
 
 import type { Proxy } from '@/types'
 import { last } from 'lodash'
@@ -18,13 +20,14 @@ const getIPv6FromExtra = (proxy: Proxy) => {
 let fetchTime = 0
 
 export const fetchProxies = async () => {
+  const backend = activeBackend.value
   const nowTime = Date.now()
 
   fetchTime = nowTime
 
   const { proxies, providers } = await driver().proxies.fetch()
 
-  if (fetchTime !== nowTime) {
+  if (fetchTime !== nowTime || activeBackend.value !== backend) {
     return
   }
 
@@ -62,6 +65,7 @@ export const fetchProxies = async () => {
     .map((proxy) => proxy.name)
 
   proxyProviederList.value = providers
+  recordQuotas(providers)
 
   let includesSmartGroup = false
 

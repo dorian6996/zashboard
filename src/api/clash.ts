@@ -18,7 +18,20 @@ import ReconnectingWebSocket from 'reconnectingwebsocket'
 import { shallowRef } from 'vue'
 import './http'
 
-export const fetchClashVersion = () => axios.get<{ version: string }>('/version')
+type RouterInfo = {
+  arch: string
+  revision: number
+  upgrade: boolean
+  validate: boolean
+  forkUI: boolean
+}
+export const routerInfo = shallowRef<RouterInfo>()
+export const fetchClashVersion = async () => {
+  const backend = activeBackend.value
+  const result = await axios.get<{ version: string; router?: RouterInfo }>('/version')
+  if (activeBackend.value === backend) routerInfo.value = result.data.router
+  return result
+}
 
 export const fetchProxiesAPI = () => {
   return axios.get<{ proxies: Record<string, Proxy> }>('/proxies')
@@ -225,10 +238,15 @@ export const reloadConfigsAPI = () => {
   return axios.put('/configs?reload=true', { path: '', payload: '' })
 }
 
-export const updateConfigsAPI = (
+export const updateConfigsAPI = async (
   config: { path?: string; payload?: string },
   force: boolean = false,
 ) => {
+  if (routerInfo.value?.validate) {
+    const backend = activeBackend.value
+    await axios.put('/configs?validate=true', config)
+    if (activeBackend.value !== backend) throw new Error('Backend changed')
+  }
   return axios.put(`/configs${force ? '?force=true' : ''}`, {
     path: config.path || '',
     payload: config.payload || '',

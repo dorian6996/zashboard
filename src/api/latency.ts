@@ -24,24 +24,26 @@ const getLatencyFromUrlAPI = (url: string) => {
   })
 }
 
-export const getCloudflareLatencyAPI = () => {
-  return getLatencyFromUrlAPI('https://www.cloudflare.com/favicon.ico')
+export const getCloudflareLatencyAPI = (route = '') => {
+  return measure(route, 'https://www.cloudflare.com/favicon.ico')
 }
 
-export const getYouTubeLatencyAPI = () => {
-  return getLatencyFromUrlAPI('https://yt3.ggpht.com/favicon.ico')
+export const getYouTubeLatencyAPI = (route = '') => {
+  return measure(route, 'https://yt3.ggpht.com/favicon.ico')
 }
 
-export const getGithubLatencyAPI = () => {
-  return getLatencyFromUrlAPI('https://github.githubassets.com/favicon.ico')
+export const getGithubLatencyAPI = (route = '') => {
+  return measure(route, 'https://github.githubassets.com/favicon.ico')
 }
 
-export const getYandexLatencyAPI = async () => {
+export const getYandexLatencyAPI = () => measure('DIRECT', 'https://ya.ru/favicon.ico')
+async function measure(route: string, url: string) {
+  if (!route) return getLatencyFromUrlAPI(url)
   if (!activeBackend.value || activeBackend.value.type === 'dae') return 0
   const direct = proxyMap.value.DIRECT
-  if (direct && direct.type.toLowerCase() !== 'direct') return 0
+  if (route === 'DIRECT' && direct && direct.type.toLowerCase() !== 'direct') return 0
   try {
-    const { data } = await fetchProxyLatencyAPI('DIRECT', 'https://ya.ru/favicon.ico', 5000)
+    const { data } = await fetchProxyLatencyAPI(route, url, 5000)
     return Number.isFinite(data.delay) ? data.delay : 0
   } catch {
     return 0
