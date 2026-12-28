@@ -284,7 +284,7 @@ const ru: LANG_MESSAGE = {
   diagnosisBadEndpoint: 'адрес доступен, но это не тот API, либо путь указан неверно.',
   diagnosisOffline: 'Браузер офлайн; проверьте сетевое подключение.',
   diagnosisCorsBlocked:
-    'Бэкенд доступен, но браузер заблокировал ответ: бэкенд не разрешает этот источник (CORS). Задайте external-controller-cors в конфигурации ядра.',
+    'Браузер не смог прочитать ответ. Проверьте адрес и CORS. Для KeenDNS укажите снаружи HTTPS и порт 443, внутри — HTTP и порт контроллера (обычно 9090).',
   diagnosisMixedContent:
     'Браузер заблокировал запрос: HTTPS-страница не может обращаться к HTTP-бэкенду. Откройте панель по HTTP или настройте HTTPS для API.',
   diagnosisMixedContentOrUnreachable:
