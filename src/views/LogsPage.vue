@@ -27,7 +27,7 @@
 </template>
 
 <script setup lang="ts">
-import { logs } from '@/assembly/logs'
+import { logs, setViewingLogs } from '@/assembly/logs'
 import VirtualScroller from '@/components/common/VirtualScroller.vue'
 import LogsCtrl from '@/components/controls/LogsCtrl.tsx'
 import LogsCard from '@/components/logs/LogsCard.vue'
@@ -38,7 +38,10 @@ import { toSearchRegex } from '@/helper/search'
 import { logFilter, logFilterEnabled, logFilterRegex, logTypeFilter } from '@/store/logs'
 import { logDisplayStyle } from '@/store/settings'
 import type { LogWithSeq } from '@/types'
-import { computed } from 'vue'
+import { computed, onMounted, onUnmounted } from 'vue'
+
+onMounted(() => setViewingLogs(true))
+onUnmounted(() => setViewingLogs(false))
 
 const isLogTable = computed(() => logDisplayStyle.value === LIST_DISPLAY_STYLE.TABLE)
 const { padding } = usePaddingForViews({

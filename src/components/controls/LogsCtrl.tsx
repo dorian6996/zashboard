@@ -1,4 +1,4 @@
-import { initLogs, isPaused, logLevel, logs, supportedLogLevels } from '@/assembly/logs'
+import { isPaused, logLevel, logs, supportedLogLevels } from '@/assembly/logs'
 import { useCtrlsBar } from '@/composables/use-ctrls-bar'
 import { useTooltip } from '@/composables/use-tooltip'
 import { LIST_DISPLAY_STYLE, LOG_LEVEL, SEARCH_HISTORY_LIMIT } from '@/constant'
@@ -81,7 +81,7 @@ export default defineComponent({
       a.href = url
       a.download = dayjs().format('YYYY-MM-DD HH-mm-ss') + '.log'
       a.click()
-      URL.revokeObjectURL(url)
+      setTimeout(() => URL.revokeObjectURL(url), 30000)
     }
 
     return () => {
@@ -90,7 +90,7 @@ export default defineComponent({
           class={['select select-sm min-w-30']}
           modelValue={logLevel.value}
           onUpdate:modelValue={(value) => (logLevel.value = value as string)}
-          onChange={initLogs}
+          aria-label={t('logLevel')}
           options={logLevels.value.map((value) => ({ value, label: value }))}
         />
       )
@@ -205,6 +205,9 @@ export default defineComponent({
           {settingsModal}
           <button
             class="btn btn-circle btn-sm"
+            title={t('downloadLogs')}
+            aria-label={t('downloadLogs')}
+            disabled={!logs.value.length}
             onClick={downloadAllLogs}
           >
             <ArrowDownTrayIcon class="h-4 w-4" />

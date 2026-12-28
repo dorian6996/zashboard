@@ -62,6 +62,7 @@ const en = {
   activeConnections: 'Active',
   closedConnections: 'Closed',
   allConnections: 'All',
+  downloadLogs: 'Download logs (.log)',
   logLevel: 'Log level',
   logType: 'Log type',
 

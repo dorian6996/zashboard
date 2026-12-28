@@ -27,7 +27,6 @@ watch(supportedLogLevels, (levels) => {
   if (levels.includes(logLevel.value as LOG_LEVEL)) return
 
   logLevel.value = LOG_LEVEL.Info
-  if (cancel) initLogs()
 })
 
 const createSourceIPMatchers = () => {
@@ -48,11 +47,19 @@ const createSourceIPMatchers = () => {
 }
 
 let cancel: (() => void) | undefined
+let viewingLogs = false
+export function setViewingLogs(value: boolean) {
+  viewingLogs = value
+  if (value) initLogs()
+  else stopLogs()
+}
 
 export const initLogs = () => {
-  stopLogs()
-
-  let seq = 1
+  if (!viewingLogs || !activeBackend.value) return
+  cancel?.()
+  cancel = undefined
+  if (document.hidden || logLevel.value === LOG_LEVEL.Silent) return
+  let seq = (logs.value[0]?.seq ?? 0) + 1
   let pending: LogWithSeq[] = []
   let matchers = createSourceIPMatchers()
 
@@ -92,6 +99,7 @@ export const initLogs = () => {
 
   cancel = () => {
     stopWatch()
+    flush.flush()
     flush.cancel()
     subscription.close()
   }
@@ -101,4 +109,14 @@ export const stopLogs = () => {
   cancel?.()
   cancel = undefined
   logs.value = []
+  isPaused.value = false
 }
+
+watch(logLevel, () => {
+  isPaused.value = false
+  initLogs()
+  if (logLevel.value !== LOG_LEVEL.Silent) logs.value = []
+})
+document.addEventListener('visibilitychange', () => {
+  if (viewingLogs) initLogs()
+})

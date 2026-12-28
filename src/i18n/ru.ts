@@ -64,6 +64,7 @@ const ru: LANG_MESSAGE = {
   activeConnections: 'Активные',
   closedConnections: 'Закрытые',
   allConnections: 'Все',
+  downloadLogs: 'Скачать журнал (.log)',
   logLevel: 'Уровень',
   logType: 'Тип журнала',
 
