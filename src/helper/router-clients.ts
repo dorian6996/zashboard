@@ -1,4 +1,3 @@
-import { resolveClientHostname } from '@/store/settings'
 import { activeBackend } from '@/store/setup'
 import axios from 'axios'
 import * as ipaddr from 'ipaddr.js'
@@ -33,9 +32,9 @@ export function applyClients(snapshot: unknown) {
 }
 
 watch(
-  [activeBackend, resolveClientHostname],
-  ([backend, enabled], _, cleanup) => {
-    if (!enabled || !backend?.password || backend.type === 'dae') return
+  activeBackend,
+  (backend, _, cleanup) => {
+    if (!backend || backend.type === 'dae') return
     const controller = new AbortController()
     const refresh = async () => {
       try {
@@ -49,7 +48,7 @@ watch(
       }
     }
     void nextTick(refresh)
-    const timer = setInterval(refresh, 300000)
+    const timer = setInterval(refresh, 120000)
     cleanup(() => {
       controller.abort()
       clearInterval(timer)
@@ -58,7 +57,7 @@ watch(
   { immediate: true },
 )
 
-watch([activeBackend, resolveClientHostname], () => {
+watch(activeBackend, () => {
   clearTimeout(expires)
   routerClients.value = new Map()
 })

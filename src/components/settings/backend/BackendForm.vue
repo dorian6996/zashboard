@@ -77,7 +77,10 @@
     </div>
 
     <div class="flex flex-col gap-1">
-      <label class="text-sm">{{ isDae && !isPasswordMode ? $t('token') : $t('password') }}</label>
+      <label class="text-sm"
+        >{{ isDae && !isPasswordMode ? $t('token') : $t('password') }}
+        <span v-if="!isDae">({{ $t('optional') }})</span></label
+      >
       <input
         type="password"
         class="input input-sm w-full"

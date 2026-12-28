@@ -1,8 +1,10 @@
 import { can } from '@/assembly/backend'
 import { fetchRules, ruleProviderList, rules, updateRuleProvider } from '@/assembly/rules'
+import RuleLists from '@/components/rules/RuleLists.vue'
 import RuleTraffic from '@/components/rules/RuleTraffic.vue'
 import { useCtrlsBar } from '@/composables/use-ctrls-bar'
 import { LIST_DISPLAY_STYLE, RULE_TAB_TYPE } from '@/constant'
+import { showUpdateConfigModal } from '@/helper/backend-actions'
 import { showNotification } from '@/helper/notification'
 import { rulesFilter, rulesTabShow } from '@/store/rules'
 import {
@@ -107,10 +109,23 @@ export default defineComponent({
         />
       )
 
+      const actions = can('updateConfigs') && (
+        <div class="flex gap-2">
+          <button
+            class="btn btn-sm"
+            onClick={() => (showUpdateConfigModal.value = true)}
+          >
+            {t('ruleEditor')}
+          </button>
+          {hasProviders.value && <RuleLists />}
+        </div>
+      )
       const settingsModal = (
         <>
           <button
             class={'btn btn-circle btn-sm'}
+            aria-label={t('settings')}
+            title={t('settings')}
             onClick={() => (settingsModel.value = true)}
           >
             <WrenchScrewdriverIcon class="h-4 w-4" />
@@ -173,6 +188,7 @@ export default defineComponent({
               {upgradeAllIcon}
             </div>
           )}
+          {actions}
           <div class="flex w-full items-center gap-2">
             {searchInput}
             <RuleTraffic />
@@ -185,6 +201,7 @@ export default defineComponent({
           {searchInput}
           <div class="flex-1"></div>
           {upgradeAllIcon}
+          {actions}
           <RuleTraffic />
           {settingsModal}
         </div>

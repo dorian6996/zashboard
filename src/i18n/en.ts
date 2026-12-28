@@ -131,8 +131,14 @@ const en = {
   yamlName: 'Subscription name',
   yamlURL: 'Subscription URL',
   yamlGroups: 'Add to groups · include-all is automatic',
+  ruleEditor: 'Editor',
+  ruleContents: 'List contents',
+  ruleSourceHint: 'Public source from our template. The router copy may differ.',
+  noRuleSource: 'No readable source is available for this set.',
+  ruleSource: 'Open source',
+  moreRules: 'Next 100',
   yamlRules:
-    'Rules and inline sets from YAML. First 200 matches. External files and MRS are unavailable.',
+    'Rules and inline sets from YAML. Tap a row to edit it. Showing the first 200 matches.',
   yamlInvalid: 'Use valid YAML under 2 MB without duplicate keys.',
   yamlChangeError:
     'Check the unique name, HTTPS URL and group members. Each group needs a proxy source.',

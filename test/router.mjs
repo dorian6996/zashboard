@@ -30,7 +30,9 @@ assert.equal(removed.doc.getIn(['proxy-groups', 0, 'use']), undefined)
 assert.equal(removed.subscriptions.length, 0)
 console.log('router checks passed')
 
+import { readableSource } from '../src/helper/public-rules.ts'
 import { applyScene, quotaDate, recordSample, trafficByRule } from '../src/helper/router-stats.ts'
+import { editRule } from '../src/helper/router-yaml.ts'
 assert.equal(isNewerCore('Hetz-261226', 'Hetz-261226', 1, 2), true)
 assert.equal(isNewerCore('Hetz-261226', 'Hetz-261226', 2, 2), false)
 const selector = { type: 'Selector', now: 'x', all: ['x', 'y'] }
@@ -50,3 +52,13 @@ assert.equal(quotaDate(history), 14400100)
 assert.equal(recordSample(history, { ...first, time: 7200100 }).length, 1)
 const traffic = trafficByRule([4, 8], (bytes) => ({ rule: 'MATCH', host: 'test', bytes }))
 assert.equal(traffic[0].hosts.get('test'), 12)
+assert.deepEqual(parseConfig(editRule(added, 1, 'example.org')).rules, [
+  'MATCH',
+  'local · example.org',
+])
+assert.throws(() => editRule(added, 0, ''))
+assert.equal(
+  readableSource('https://github.com/PentiumB/CDN-RuleSet/raw/refs/heads/main/release/oracle.mrs'),
+  'https://raw.githubusercontent.com/PentiumB/CDN-RuleSet/main/source/oracle.lst',
+)
+assert.throws(() => readableSource('http://127.0.0.1'))

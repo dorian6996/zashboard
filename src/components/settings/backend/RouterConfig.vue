@@ -103,7 +103,7 @@
           {{ t('daeAddSubscription') }}
         </button>
       </section>
-      <details>
+      <details open>
         <summary class="cursor-pointer font-semibold">
           {{ t('rules') }} · {{ config.rules.length }}
         </summary>
@@ -117,11 +117,17 @@
         />
         <ul class="max-h-44 overflow-auto font-mono text-xs">
           <li
-            v-for="(rule, i) in matches"
-            :key="i"
+            v-for="{ rule, index } in matches"
+            :key="index"
             class="py-1 break-all"
           >
-            {{ rule }}
+            <button
+              type="button"
+              class="block min-h-9 w-full text-left hover:underline"
+              @click="edit(index)"
+            >
+              {{ rule }}
+            </button>
           </li>
         </ul>
       </details>
@@ -152,7 +158,7 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { changeSubscription, parseConfig } from '@/helper/router-yaml'
+import { changeSubscription, parseConfig, editRule } from '@/helper/router-yaml'
 const { t } = useI18n()
 const text = defineModel<string>({ required: true })
 const name = ref(''),
@@ -175,9 +181,22 @@ const config = computed(() => {
 defineExpose({ valid: computed(() => !!config.value) })
 const matches = computed(() =>
   config.value?.rules
-    .filter((rule) => rule.toLowerCase().includes(search.value.toLowerCase()))
+    .map((rule, index) => ({ rule, index }))
+    .filter(({ rule }) => rule.toLowerCase().includes(search.value.toLowerCase()))
     .slice(0, 200),
 )
+function edit(index: number) {
+  const item = config.value?.entries[index]
+  if (!item) return
+  const value = window.prompt(t('ruleEditor'), item.value)
+  if (value === null || value === item.value) return
+  try {
+    text.value = editRule(text.value, index, value)
+    message.value = t('yamlDraft')
+  } catch {
+    message.value = t('yamlInvalid')
+  }
+}
 function change(key: string, link?: string) {
   try {
     text.value = changeSubscription(text.value, key, link, selected.value)

@@ -21,10 +21,14 @@ export function parseConfig(text: string) {
       })
     : []
   const rules: string[] = []
+  const entries: { value: string }[] = []
   function collect(value: unknown, prefix = '') {
     if (isSeq(value))
       for (const item of value.items) {
-        if (isScalar(item) && typeof item.value === 'string') rules.push(prefix + item.value)
+        if (isScalar(item) && typeof item.value === 'string') {
+          rules.push(prefix + item.value)
+          entries.push(item as { value: string })
+        }
       }
   }
   collect(doc.get('rules'))
@@ -33,7 +37,7 @@ export function parseConfig(text: string) {
     for (const { key, value } of sets.items) {
       if (isScalar(key) && isMap(value)) collect(value.get('payload'), String(key.value) + ' · ')
     }
-  return { doc, subscriptions, groupNames, rules }
+  return { doc, subscriptions, groupNames, rules, entries }
 }
 
 export function changeSubscription(
@@ -95,6 +99,16 @@ export function changeSubscription(
       }
     }
   })
+  const result = doc.toString({ lineWidth: 0 })
+  parseConfig(result)
+  return result
+}
+
+export function editRule(text: string, index: number, value: string) {
+  const { doc, entries } = parseConfig(text)
+  const entry = entries[index]
+  if (!entry || !value.trim() || /[\r\n]/.test(value)) throw Error()
+  entry.value = value.trim()
   const result = doc.toString({ lineWidth: 0 })
   parseConfig(result)
   return result
