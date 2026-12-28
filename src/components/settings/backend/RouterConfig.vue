@@ -1,6 +1,17 @@
 <template>
   <div class="flex flex-col gap-3">
-    <p class="text-base-content/70 text-xs">{{ t('yamlHint') }}</p>
+    <p
+      v-if="source"
+      class="text-xs break-all"
+    >
+      {{ t('yamlRouter') }} · <code>{{ source }}</code>
+    </p>
+    <p
+      v-else
+      class="text-base-content/70 text-xs"
+    >
+      {{ t('yamlHint') }}
+    </p>
     <div class="flex flex-wrap items-center gap-2">
       <button
         type="button"
@@ -178,6 +189,8 @@ import { useI18n } from 'vue-i18n'
 import { changeSubscription, parseConfig, ConfigIssue } from '@/helper/router-yaml'
 import { routerInfo } from '@/assembly/version'
 import { validateRouterConfig } from '@/assembly/config'
+defineProps<{ source?: string }>()
+const emit = defineEmits<{ local: [] }>()
 const editor = ref<HTMLTextAreaElement>()
 const checking = ref(false)
 const { t } = useI18n()
@@ -251,7 +264,7 @@ function change(key: string, link?: string) {
     text.value = changeSubscription(text.value, key, link, selected.value)
     name.value = url.value = ''
     selected.value = []
-    message.value = t('yamlDraft')
+    message.value = ''
   } catch {
     message.value = t('yamlChangeError')
   }
@@ -269,6 +282,7 @@ function remove(key: string) {
 async function read(file: File, source?: FileSystemFileHandle) {
   if (file.size > 2000000 || !file.name.match(/\.ya?ml$/i)) throw new Error()
   const content = await file.text()
+  emit('local')
   text.value = original.value = content.replace(/\r\n?/g, '\n')
   original.value = content
   handle.value = source

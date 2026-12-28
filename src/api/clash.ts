@@ -21,6 +21,7 @@ import './http'
 type RouterInfo = {
   arch: string
   revision: number
+  configFile?: boolean
   upgrade: boolean
   validate: boolean
   forkUI: boolean
@@ -260,10 +261,36 @@ export const updateGeoDataAPI = () => {
   return axios.post('/configs/geo')
 }
 
+const panelHeaders = { 'X-Zashboard': '1' }
+export type RouterFile = { path: string; digest: string; payload: string }
+export async function readRouterFile(signal: AbortSignal) {
+  const { data } = await axios.get<RouterFile>('/configs/file', {
+    headers: panelHeaders,
+    signal,
+    timeout: 15000,
+  })
+  if (
+    typeof data?.payload !== 'string' ||
+    !data.path?.startsWith('/') ||
+    !/^[a-f0-9]{64}$/.test(data.digest)
+  )
+    throw new Error()
+  return data
+}
+export function saveRouterFile(file: RouterFile, force: boolean) {
+  return axios.put('/configs/file', file, { headers: panelHeaders, params: { force } })
+}
+
 export const upgradeCoreAPI = (type: 'release' | 'alpha' | 'auto') => {
   const url = type === 'auto' ? '/upgrade' : `/upgrade?channel=${type}`
 
-  return axios.post(url)
+  return axios.post(
+    url,
+    undefined,
+    routerInfo.value?.revision && routerInfo.value.revision >= 3
+      ? { headers: panelHeaders }
+      : undefined,
+  )
 }
 
 export const restartCoreAPI = () => {

@@ -148,6 +148,12 @@ const en = {
   yamlCheck: 'Check with core',
   yamlChecked: 'Core validation passed. No changes applied.',
   yamlRejected: 'Validation failed. Check connectivity, group names and rule sets.',
+  yamlRouter: 'Router file',
+  yamlLoading: 'Loading YAML from the router…',
+  yamlReadError: 'Could not read YAML. Use the router’s local IP and check file access.',
+  yamlPersist: 'Save and apply',
+  yamlConfirmPersist: 'Validate and save YAML on the router with a backup? Connections may drop.',
+  yamlStale: 'File changed or busy. Download your draft and reopen the editor.',
   yamlInvalid: 'Use valid YAML under 2 MB without duplicate keys.',
   yamlChangeError:
     'Check the unique name, HTTPS URL and group members. Each group needs a proxy source.',

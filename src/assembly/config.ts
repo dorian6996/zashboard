@@ -2,7 +2,7 @@ import type { Config, DNSQuery } from '@/types'
 import { ref } from 'vue'
 import { driver } from './driver'
 
-export { validateRouterConfig } from '@/api/clash'
+export { readRouterFile, saveRouterFile, validateRouterConfig, type RouterFile } from '@/api/clash'
 export const defaultConfig: Config = {
   port: 0,
   'socks-port': 0,
