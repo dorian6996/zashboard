@@ -62,3 +62,24 @@ assert.equal(
   'https://raw.githubusercontent.com/PentiumB/CDN-RuleSet/main/source/oracle.lst',
 )
 assert.throws(() => readableSource('http://127.0.0.1'))
+
+for (const [body, key] of [
+  ['  - MATCH,,DIRECT', 'yamlFields'],
+  ['  - DOMAIN,example.org,DIRECT,', 'yamlFields'],
+  ['  - TYPO,test,DIRECT', 'yamlType'],
+  ['  MATCH,DIRECT', 'yamlDash'],
+  ['  - DOMAIN,test,DIRECT\n    MATCH,DIRECT', 'yamlDash'],
+  ['  - MATCH,DIRECT\n - MATCH,DIRECT', 'yamlSyntax'],
+  ['  - MATCH,DIRECT\nrules: []', 'yamlDuplicate'],
+]) {
+  assert.throws(
+    () => parseConfig('rules:\n' + body, true),
+    (e) => e.message === key && e.offset >= 7,
+  )
+}
+assert.doesNotThrow(() =>
+  parseConfig(
+    'rules:\n  - AND,((NETWORK,TCP),(DST-PORT,443)),DIRECT\n  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve\n  - MATCH,DIRECT',
+    true,
+  ),
+)

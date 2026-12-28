@@ -3,11 +3,11 @@ import axios from 'axios'
 import * as ipaddr from 'ipaddr.js'
 import { nextTick, shallowRef, watch } from 'vue'
 
-const ttl = 15 * 60 * 1000
+const minute = 60 * 1000
 export const routerClients = shallowRef(new Map<string, string>())
 let expires: ReturnType<typeof setTimeout> | undefined
 
-export function applyClients(snapshot: unknown) {
+export function applyClients(snapshot: unknown, ttl = 15 * minute) {
   if (!snapshot || typeof snapshot !== 'object') return false
   const { updated, clients } = snapshot as Record<string, unknown>
   if (
@@ -42,14 +42,23 @@ watch(
           signal: controller.signal,
           timeout: 5000,
         })
-        if (!controller.signal.aborted && data) applyClients(data)
+        if (!controller.signal.aborted && data) applyClients(data, 26 * 60 * minute)
       } catch {
         // Standard controllers may not support storage. PTR remains available.
       }
     }
     void nextTick(refresh)
-    const timer = setInterval(refresh, 120000)
+    const visible = () => {
+      if (!document.hidden) void refresh()
+    }
+    document.addEventListener('visibilitychange', visible)
+    window.addEventListener('hashchange', visible)
+    const timer = setInterval(() => {
+      if (location.hash.startsWith('#/connections')) visible()
+    }, 30000)
     cleanup(() => {
+      document.removeEventListener('visibilitychange', visible)
+      window.removeEventListener('hashchange', visible)
       controller.abort()
       clearInterval(timer)
     })

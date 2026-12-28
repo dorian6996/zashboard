@@ -1,9 +1,63 @@
-import { isMap, isScalar, isSeq, parseDocument } from 'yaml'
+import { isMap, isNode, isScalar, isSeq, parseDocument } from 'yaml'
 
-export function parseConfig(text: string) {
+const types = new Set(
+  `DOMAIN DOMAIN-SUFFIX DOMAIN-KEYWORD DOMAIN-REGEX DOMAIN-WILDCARD GEOSITE GEOIP SRC-GEOIP
+IP-ASN SRC-IP-ASN IP-CIDR IP-CIDR6 SRC-IP-CIDR IP-SUFFIX SRC-IP-SUFFIX SRC-PORT DST-PORT IN-PORT
+PROCESS-NAME PROCESS-PATH PROCESS-NAME-REGEX PROCESS-PATH-REGEX PROCESS-NAME-WILDCARD PROCESS-PATH-WILDCARD
+NETWORK UID IN-TYPE IN-USER IN-NAME REMATCH-NAME SUB-RULE AND OR NOT RULE-SET MATCH`.split(/\s+/),
+)
+
+export class ConfigIssue extends Error {
+  offset: number
+  constructor(key: string, offset = 0) {
+    super(key)
+    this.offset = offset
+  }
+}
+
+function checkRule(raw: string, offset: number) {
+  const fields = raw.split(',').map((field) => field.trim())
+  const type = fields[0].toUpperCase()
+  if (!types.has(type)) throw new ConfigIssue('yamlType', offset)
+  const complex = type.endsWith('-REGEX') || ['AND', 'OR', 'NOT', 'SUB-RULE'].includes(type)
+  const empty = raw.search(/,\s*(?=,|$)/)
+  if (
+    fields.length < (type === 'MATCH' ? 2 : 3) ||
+    !fields[1] ||
+    !fields.at(-1) ||
+    (!complex &&
+      (empty >= 0 ||
+        (type === 'MATCH'
+          ? fields.length !== 2
+          : fields.slice(3).some((f) => !['src', 'no-resolve'].includes(f)))))
+  ) {
+    throw new ConfigIssue('yamlFields', offset + Math.max(0, empty))
+  }
+}
+
+export function parseConfig(text: string, check = false) {
   if (!text || text.length > 2_000_000) throw new Error()
   const doc = parseDocument(text, { prettyErrors: false })
-  if (!isMap(doc.contents) || doc.errors.length || doc.warnings.length) throw new Error()
+  const issue = doc.errors[0] ?? doc.warnings[0]
+  if (issue)
+    throw new ConfigIssue(
+      issue.code === 'DUPLICATE_KEY' ? 'yamlDuplicate' : 'yamlSyntax',
+      issue.pos[0],
+    )
+  if (!isMap(doc.contents)) throw new ConfigIssue('yamlInvalid')
+  if (check && doc.has('rules')) {
+    const list = doc.get('rules', true)
+    if (!isSeq(list)) throw new ConfigIssue('yamlDash', isNode(list) ? list.range?.[0] : 0)
+    for (const entry of list.items) {
+      if (!isScalar(entry) || typeof entry.value !== 'string')
+        throw new ConfigIssue('yamlDash', isNode(entry) ? entry.range?.[0] : 0)
+      const [start, end] = entry.range ?? [0, 0]
+      const raw = text.slice(start, end)
+      const next = raw.indexOf('\n')
+      if (entry.type === 'PLAIN' && next >= 0) throw new ConfigIssue('yamlDash', start + next + 1)
+      checkRule(entry.value, start)
+    }
+  }
   const providers = doc.get('proxy-providers')
   if (providers !== undefined && !isMap(providers)) throw new Error()
   const subscriptions: string[] = []
@@ -21,7 +75,7 @@ export function parseConfig(text: string) {
       })
     : []
   const rules: string[] = []
-  const entries: { value: string }[] = []
+  const entries: { value: string; range?: readonly number[] }[] = []
   function collect(value: unknown, prefix = '') {
     if (isSeq(value))
       for (const item of value.items) {

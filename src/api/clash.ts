@@ -238,15 +238,18 @@ export const reloadConfigsAPI = () => {
   return axios.put('/configs?reload=true', { path: '', payload: '' })
 }
 
+export async function validateRouterConfig(config: { path?: string; payload?: string }) {
+  if (!routerInfo.value?.validate) throw new Error()
+  const backend = activeBackend.value
+  await axios.put('/configs?validate=true', config)
+  if (activeBackend.value !== backend) throw new Error('Backend changed')
+}
+
 export const updateConfigsAPI = async (
   config: { path?: string; payload?: string },
   force: boolean = false,
 ) => {
-  if (routerInfo.value?.validate) {
-    const backend = activeBackend.value
-    await axios.put('/configs?validate=true', config)
-    if (activeBackend.value !== backend) throw new Error('Backend changed')
-  }
+  if (routerInfo.value?.validate) await validateRouterConfig(config)
   return axios.put(`/configs${force ? '?force=true' : ''}`, {
     path: config.path || '',
     payload: config.payload || '',

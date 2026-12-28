@@ -1,9 +1,11 @@
 <template>
   <button
-    class="btn btn-sm"
+    class="btn btn-circle btn-sm"
+    :title="t('ruleContents')"
+    :aria-label="t('ruleContents')"
     @click="open = true"
   >
-    {{ t('ruleContents') }}
+    <Bars3Icon class="size-4" />
   </button>
   <DialogWrapper
     v-model="open"
@@ -87,6 +89,7 @@
   </DialogWrapper>
 </template>
 <script setup lang="ts">
+import { Bars3Icon } from '@heroicons/vue/24/outline'
 import { computed, ref, watch, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import DialogWrapper from '@/components/common/DialogWrapper.vue'

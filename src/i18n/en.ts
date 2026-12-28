@@ -139,6 +139,15 @@ const en = {
   moreRules: 'Next 100',
   yamlRules:
     'Rules and inline sets from YAML. Tap a row to edit it. Showing the first 200 matches.',
+  yamlLocation: 'Line {line}, column {column}',
+  yamlSyntax: 'Check indentation, list markers and YAML syntax.',
+  yamlDuplicate: 'Duplicate YAML key.',
+  yamlDash: 'Start each rule with “- ” at the same indentation.',
+  yamlType: 'Unknown rule type.',
+  yamlFields: 'Check fields and commas. Try DOMAIN,example.org,DIRECT or MATCH,DIRECT.',
+  yamlCheck: 'Check with core',
+  yamlChecked: 'Core validation passed. No changes applied.',
+  yamlRejected: 'Validation failed. Check connectivity, group names and rule sets.',
   yamlInvalid: 'Use valid YAML under 2 MB without duplicate keys.',
   yamlChangeError:
     'Check the unique name, HTTPS URL and group members. Each group needs a proxy source.',

@@ -13,7 +13,7 @@ import {
   displayNowNodeInRule,
   ruleDisplayStyle,
 } from '@/store/settings'
-import { ArrowPathIcon, WrenchScrewdriverIcon } from '@heroicons/vue/24/outline'
+import { ArrowPathIcon, PencilIcon, WrenchScrewdriverIcon } from '@heroicons/vue/24/outline'
 import { computed, defineComponent, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import CtrlsBar from '../common/CtrlsBar.vue'
@@ -102,7 +102,7 @@ export default defineComponent({
       const isTrace = rulesTabShow.value === RULE_TAB_TYPE.TRACE
       const searchInput = !isTrace && (
         <TextInput
-          class={isLargeCtrlsBar.value ? 'w-80' : 'w-32 flex-1'}
+          class={isLargeCtrlsBar.value ? 'w-80' : 'w-32 min-w-0 flex-1'}
           v-model={rulesFilter.value}
           placeholder={`${t('search')} | Regex`}
           clearable={true}
@@ -112,10 +112,12 @@ export default defineComponent({
       const actions = can('updateConfigs') && (
         <div class="flex gap-2">
           <button
-            class="btn btn-sm"
+            class="btn btn-circle btn-sm"
+            title={t('ruleEditor')}
+            aria-label={t('ruleEditor')}
             onClick={() => (showUpdateConfigModal.value = true)}
           >
-            {t('ruleEditor')}
+            <PencilIcon class="size-4" />
           </button>
           {hasProviders.value && <RuleLists />}
         </div>
@@ -188,9 +190,9 @@ export default defineComponent({
               {upgradeAllIcon}
             </div>
           )}
-          {actions}
           <div class="flex w-full items-center gap-2">
             {searchInput}
+            {actions}
             <RuleTraffic />
             {settingsModal}
           </div>

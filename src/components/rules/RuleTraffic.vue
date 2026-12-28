@@ -1,11 +1,11 @@
 <template>
   <button
-    class="btn btn-sm shrink-0"
+    class="btn btn-circle btn-sm shrink-0"
     :title="t('ruleTraffic')"
     :aria-label="t('ruleTraffic')"
     @click="open = true"
   >
-    <ChartBarIcon class="size-4" /><span class="hidden lg:inline">{{ t('ruleTraffic') }}</span>
+    <ChartBarIcon class="size-4" />
   </button>
   <DialogWrapper
     v-model="open"
