@@ -21,6 +21,7 @@ import './http'
 type RouterInfo = {
   arch: string
   revision: number
+  clientSync?: boolean
   configFile?: boolean
   upgrade: boolean
   validate: boolean

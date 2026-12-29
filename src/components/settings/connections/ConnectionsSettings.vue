@@ -64,6 +64,37 @@
             class="toggle"
           />
         </SettingItem>
+        <SettingItem
+          :setting-key="k.clientSync"
+          :when="!!syncMode || legacySync"
+        >
+          <div class="setting-item-label">
+            {{ $t('clientSync') }}
+            <div class="text-xs font-normal opacity-70">
+              {{ $t(syncMode ? 'clientSyncHint' : 'clientSyncLegacy') }}
+            </div>
+            <span
+              v-if="syncFailed"
+              role="alert"
+              class="text-error text-xs"
+              >{{ $t('clientSyncError') }}</span
+            >
+          </div>
+          <SelectInput
+            v-if="syncMode"
+            :model-value="syncMode"
+            :placeholder="$t('clientSyncDaily')"
+            :aria-label="$t('clientSync')"
+            :disabled="syncSaving"
+            class="select select-sm w-40 shrink-0"
+            :options="[
+              { value: 'live', label: $t('clientSyncLive') },
+              { value: '12h', label: $t('clientSyncHalfDay') },
+              { value: 'off', label: $t('clientSyncOff') },
+            ]"
+            @update:model-value="setSyncMode"
+          />
+        </SettingItem>
         <SourceIPLabels :setting-key="k.sourceIPLabels" />
       </div>
     </template>
@@ -71,6 +102,7 @@
 </template>
 
 <script setup lang="ts">
+import { legacySync, syncMode, syncSaving, syncFailed, setSyncMode } from '@/helper/router-clients'
 import SelectInput from '@/components/common/SelectInput.vue'
 import SourceIPLabels from '@/components/settings/connections/SourceIPLabels.vue'
 import SettingItem from '@/components/settings/SettingItem.vue'
@@ -98,6 +130,7 @@ const isVisibleProxyChain = useIsSettingVisible(k.proxyChainDirection)
 const isVisibleTableWidth = useIsSettingVisible(k.tableWidthMode)
 const isVisibleTableSize = useIsSettingVisible(k.tableSize)
 const isVisibleResolveHostname = useIsSettingVisible(k.resolveClientHostname)
+const isVisibleSync = useIsSettingVisible(k.clientSync)
 const isVisibleSourceLabels = useIsSettingVisible(k.sourceIPLabels)
 
 const hasVisibleDisplayItems = computed(
@@ -107,6 +140,9 @@ const hasVisibleDisplayItems = computed(
     (!isConnectionCard.value && (isVisibleTableWidth.value || isVisibleTableSize.value)),
 )
 const hasVisibleIdentityItems = computed(
-  () => isVisibleResolveHostname.value || isVisibleSourceLabels.value,
+  () =>
+    (isVisibleSync.value && (!!syncMode.value || legacySync.value)) ||
+    isVisibleResolveHostname.value ||
+    isVisibleSourceLabels.value,
 )
 </script>

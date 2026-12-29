@@ -420,6 +420,11 @@ export const SETTINGS_CATEGORIES: SettingsCategory[] = [
         section: 'settingsSectionClientIdentity',
       },
       {
+        key: `${SETTINGS_MENU_KEY.connections}.clientSync`,
+        label: 'clientSync',
+        section: 'settingsSectionClientIdentity',
+      },
+      {
         key: `${SETTINGS_MENU_KEY.connections}.sourceIPLabels`,
         label: 'sourceIPLabels',
         section: 'settingsSectionClientIdentity',
